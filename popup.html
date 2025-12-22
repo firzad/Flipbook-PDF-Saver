@@ -79,35 +79,6 @@
       position: relative;
     }
 
-    .header-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: linear-gradient(135deg, var(--success), #059669);
-      color: white;
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      padding: 4px 10px;
-      border-radius: 20px;
-      margin-bottom: 12px;
-    }
-
-    .header-badge::before {
-      content: '';
-      width: 6px;
-      height: 6px;
-      background: white;
-      border-radius: 50%;
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.8); }
-    }
-
     .header h1 {
       font-size: 22px;
       font-weight: 700;
@@ -482,7 +453,6 @@
 <body>
   <!-- Header -->
   <header class="header">
-    <div class="header-badge">Ready</div>
     <h1>Flipbook PDF Saver</h1>
     <p>Convert flipbook pages to PDF documents</p>
   </header>
@@ -551,6 +521,7 @@
   <!-- Footer -->
   <footer class="footer">
     <p>Version 1.0.0 • Free & Open Source</p>
+    <p><a href="https://www.flaticon.com/free-icons/pdf" title="pdf icons">Pdf icons created by Freepik - Flaticon</a></p>
   </footer>
 
   <!-- Load the popup script -->

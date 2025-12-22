@@ -155,6 +155,12 @@ MIT License - Feel free to use, modify, and distribute!
 
 ---
 
+## 🙏 Credits
+
+- **PDF Icons:** [Pdf icons created by Freepik - Flaticon](https://www.flaticon.com/free-icons/pdf)
+
+---
+
 ## ⭐ Show Your Support
 
 If this project helped you, please consider:
