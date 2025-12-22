@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "Flipbook PDF Saver",
+  "description": "Convert FlipHTML5 and AnyFlip flipbooks to PDF documents with ease",
+  "version": "1.0.0",
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+
+  "host_permissions": [
+    "https://fliphtml5.com/*",
+    "https://online.fliphtml5.com/*",
+    "https://anyflip.com/*",
+    "https://online.anyflip.com/*"
+  ],
+
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "web_accessible_resources": [
+    {
+      "resources": ["lib/jspdf.umd.min.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
