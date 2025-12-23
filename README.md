@@ -26,23 +26,9 @@
 
 ## 🎨 Preview
 
-```
-┌─────────────────────────────────────┐
-│     📚 Flipbook PDF Saver           │
-│     ● Ready                         │
-│─────────────────────────────────────│
-│  [📄 Scan Pages]  [⏹ Stop Scan]     │
-│─────────────────────────────────────│
-│  ┌────┐ ┌────┐ ┌────┐ ┌────┐        │
-│  │ 1  │ │ 2  │ │ 3  │ │ 4  │ ...    │
-│  └────┘ └────┘ └────┘ └────┘        │
-│─────────────────────────────────────│
-│  PDF Orientation: ○ Portrait ○ Land │
-│  Scan Speed: Fast ━━━●━━━ Slow      │
-│─────────────────────────────────────│
-│  [💾 Save as PDF]     [🗑️ Clear]    │
-└─────────────────────────────────────┘
-```
+![Flipbook PDF Saver Extension Interface](screenshots/Flipbook%20PDF%20Saver.png)
+
+_Modern, intuitive interface with live preview and customizable settings_
 
 ---
 
@@ -197,7 +183,10 @@ Flipbook-PDF-Saver/
 │   ├── 🖼️ icon16.png        # Toolbar icon (16x16)
 │   ├── 🖼️ icon64.png        # Extension icon (64x64)
 │   └── 🖼️ icon128.png       # Chrome Web Store icon (128x128)
+├── 📁 screenshots/
+│   └── 🖼️ Flipbook PDF Saver.png  # Extension interface preview
 ├── 📄 LICENSE               # MIT License
+├── 📄 ARCHITECTURE.md       # Technical documentation
 └── 📄 README.md             # You are here!
 ```
 
