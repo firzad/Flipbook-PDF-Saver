@@ -1,86 +1,97 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Flipbook PDF Saver</title>
-  <link rel="stylesheet" href="popup.css">
-</head>
-<body>
-  <!-- Header -->
-  <header class="header">
-    <h1>Flipbook PDF Saver</h1>
-    <p>Convert flipbook pages to PDF documents</p>
-  </header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flipbook PDF Saver</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <h1>Flipbook PDF Saver</h1>
+      <p>Convert flipbook pages to PDF documents</p>
+    </header>
 
-  <!-- Main Action Buttons -->
-  <div class="actions">
-    <button id="scan" class="btn btn-primary">
-      <span class="icon">📄</span>
-      Scan Pages
-    </button>
-    <button id="stop" class="btn btn-danger">
-      <span class="icon">⏹</span>
-      Stop Scan
-    </button>
-  </div>
+    <!-- Main Action Buttons -->
+    <div class="actions">
+      <button id="scan" class="btn btn-primary">
+        <span class="icon">📄</span>
+        Scan Pages
+      </button>
+      <button id="stop" class="btn btn-danger">
+        <span class="icon">⏹</span>
+        Stop Scan
+      </button>
+    </div>
 
-  <!-- Status Display -->
-  <div id="status"></div>
+    <!-- Status Display -->
+    <div id="status"></div>
 
-  <!-- Preview Grid -->
-  <div class="preview-container">
-    <div id="preview"></div>
-  </div>
+    <!-- Preview Grid -->
+    <div class="preview-container">
+      <div id="preview"></div>
+    </div>
 
-  <!-- Settings Panel -->
-  <div class="settings-panel">
-    <!-- Page Orientation -->
-    <div class="setting-group">
-      <label class="setting-label">PDF Orientation</label>
-      <div class="radio-group">
-        <label class="radio-option">
-          <input type="radio" name="orientation" value="portrait" checked>
-          <span>Portrait</span>
-        </label>
-        <label class="radio-option">
-          <input type="radio" name="orientation" value="landscape">
-          <span>Landscape</span>
-        </label>
+    <!-- Settings Panel -->
+    <div class="settings-panel">
+      <!-- Page Orientation -->
+      <div class="setting-group">
+        <label class="setting-label">PDF Orientation</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="orientation" value="portrait" checked />
+            <span>Portrait</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="orientation" value="landscape" />
+            <span>Landscape</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Scan Speed -->
+      <div class="setting-group">
+        <label class="setting-label">Scan Speed</label>
+        <div class="slider-container">
+          <span class="slider-label">Fast</span>
+          <input
+            type="range"
+            id="scanSpeed"
+            min="500"
+            max="3000"
+            value="1000"
+            step="100"
+          />
+          <span class="slider-label">Slow</span>
+          <span id="speedValue">1000ms</span>
+        </div>
       </div>
     </div>
 
-    <!-- Scan Speed -->
-    <div class="setting-group">
-      <label class="setting-label">Scan Speed</label>
-      <div class="slider-container">
-        <span class="slider-label">Fast</span>
-        <input type="range" id="scanSpeed" min="500" max="3000" value="1000" step="100">
-        <span class="slider-label">Slow</span>
-        <span id="speedValue">1000ms</span>
-      </div>
+    <!-- Save Actions -->
+    <div class="save-actions">
+      <button id="save" class="btn btn-success">
+        <span class="icon">💾</span>
+        Save as PDF
+      </button>
+      <button id="clear" class="btn btn-secondary">
+        <span class="icon">🗑️</span>
+        Clear
+      </button>
     </div>
-  </div>
 
-  <!-- Save Actions -->
-  <div class="save-actions">
-    <button id="save" class="btn btn-success">
-      <span class="icon">💾</span>
-      Save as PDF
-    </button>
-    <button id="clear" class="btn btn-secondary">
-      <span class="icon">🗑️</span>
-      Clear
-    </button>
-  </div>
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Version 1.0.0 • Free & Open Source</p>
+      <p>
+        <a href="https://www.flaticon.com/free-icons/pdf" title="pdf icons"
+          >Pdf icons created by Freepik - Flaticon</a
+        >
+      </p>
+    </footer>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <p>Version 1.0.0 • Free & Open Source</p>
-    <p><a href="https://www.flaticon.com/free-icons/pdf" title="pdf icons">Pdf icons created by Freepik - Flaticon</a></p>
-  </footer>
-
-  <!-- Load the popup script -->
-  <script src="popup.js" type="module"></script>
-</body>
+    <!-- Load the popup script -->
+    <script src="popup.js" type="module"></script>
+  </body>
 </html>

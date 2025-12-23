@@ -18,12 +18,12 @@ This extension follows the **recommended Chrome Extension V3 architecture**:
 
 ### ✅ Separation of Concerns
 
-| File | Purpose | Best Practice |
-|------|---------|---------------|
-| `popup.html` | Structure only | ✅ No inline styles, minimal semantic HTML |
-| `popup.css` | All styling | ✅ Separate file for maintainability |
-| `popup.js` | UI controller | ✅ ES6 modules, async/await |
-| `content.js` | Page interaction | ✅ Isolated scope, message passing |
+| File         | Purpose          | Best Practice                              |
+| ------------ | ---------------- | ------------------------------------------ |
+| `popup.html` | Structure only   | ✅ No inline styles, minimal semantic HTML |
+| `popup.css`  | All styling      | ✅ Separate file for maintainability       |
+| `popup.js`   | UI controller    | ✅ ES6 modules, async/await                |
+| `content.js` | Page interaction | ✅ Isolated scope, message passing         |
 
 ### ✅ Manifest V3 Compliance
 
@@ -39,6 +39,7 @@ This extension follows the **recommended Chrome Extension V3 architecture**:
 **Standard practice:** CSS should be in a separate `.css` file, NOT embedded in HTML.
 
 **Benefits:**
+
 - ✅ Better maintainability
 - ✅ Easier debugging with DevTools
 - ✅ Follows separation of concerns principle
@@ -46,6 +47,7 @@ This extension follows the **recommended Chrome Extension V3 architecture**:
 - ✅ Professional code organization
 
 **Anti-pattern (avoid):**
+
 ```html
 <style>
   /* CSS here - NOT recommended */
@@ -53,8 +55,9 @@ This extension follows the **recommended Chrome Extension V3 architecture**:
 ```
 
 **Correct approach:**
+
 ```html
-<link rel="stylesheet" href="popup.css">
+<link rel="stylesheet" href="popup.css" />
 ```
 
 ---
@@ -62,6 +65,7 @@ This extension follows the **recommended Chrome Extension V3 architecture**:
 ## Code Quality Standards
 
 ### JavaScript
+
 - ✅ ES6+ syntax (async/await, arrow functions)
 - ✅ JSDoc comments for functions
 - ✅ Descriptive variable names
@@ -69,6 +73,7 @@ This extension follows the **recommended Chrome Extension V3 architecture**:
 - ✅ Console logging for debugging
 
 ### CSS
+
 - ✅ CSS Variables for theming
 - ✅ Mobile-first approach (although fixed width for extension)
 - ✅ Organized by component sections
@@ -76,6 +81,7 @@ This extension follows the **recommended Chrome Extension V3 architecture**:
 - ✅ Smooth transitions and animations
 
 ### HTML
+
 - ✅ Semantic HTML5 elements
 - ✅ Accessibility attributes (aria-labels where needed)
 - ✅ Clean, well-commented structure
@@ -116,6 +122,7 @@ Button State Update (enable scan btn, update save btn)
 ## Storage Strategy
 
 ### Chrome Storage Local
+
 - Persists scanned images between sessions
 - Stores current document URL for change detection
 - Survives popup close/reopen
@@ -123,18 +130,21 @@ Button State Update (enable scan btn, update save btn)
 - Max size: ~5MB (sufficient for data URLs)
 
 ### Stored Data
-| Key | Purpose |
-|-----|---------|
-| `savedImages` | Array of image data URLs |
+
+| Key                | Purpose                          |
+| ------------------ | -------------------------------- |
+| `savedImages`      | Array of image data URLs         |
 | `savedDocumentUrl` | URL of the last scanned document |
-| `stopScan` | Flag to stop active scanning |
-| `scanSpeed` | User's preferred scan speed |
+| `stopScan`         | Flag to stop active scanning     |
+| `scanSpeed`        | User's preferred scan speed      |
 
 ### Why Not Session Storage?
+
 - Session storage clears when popup closes
 - We need persistence across popup sessions
 
 ### Why Not Sync Storage?
+
 - Sync storage has strict size limits (100KB)
 - Image data URLs are too large
 - No need to sync across devices
@@ -156,21 +166,25 @@ Button State Update (enable scan btn, update save btn)
 ## UI State Management
 
 ### Button States
-| Button | Enabled When | Disabled When |
-|--------|--------------|---------------|
-| **Scan Pages** | Idle (not scanning) | Scanning in progress |
-| **Stop Scan** | Scanning in progress | Idle (not scanning) |
-| **Save as PDF** | Has scanned images | No images scanned |
-| **Clear** | Always enabled | Never |
+
+| Button          | Enabled When         | Disabled When        |
+| --------------- | -------------------- | -------------------- |
+| **Scan Pages**  | Idle (not scanning)  | Scanning in progress |
+| **Stop Scan**   | Scanning in progress | Idle (not scanning)  |
+| **Save as PDF** | Has scanned images   | No images scanned    |
+| **Clear**       | Always enabled       | Never                |
 
 ### Document Change Detection
+
 - Tracks the current document URL (normalized without query params)
 - Compares with previously scanned document on new scan
 - Auto-clears images if switching to a different document
 - Shows status message: "New document detected - previous pages cleared"
 
 ### Visibility-Based Capture
+
 The content script uses `isElementVisible()` to filter images:
+
 1. Checks element has non-zero dimensions
 2. Checks CSS visibility (display, visibility, opacity)
 3. Checks if element is within viewport bounds
@@ -190,13 +204,13 @@ This prevents capturing preloaded/hidden pages that flipbooks often load in the 
 
 ## File Size Guidelines
 
-| File Type | Current | Status |
-|-----------|---------|--------|
-| `popup.html` | ~2KB | ✅ Clean & minimal |
-| `popup.css` | ~10KB | ✅ Well-organized |
-| `popup.js` | ~20KB | ✅ Well-documented |
-| `content.js` | ~10KB | ✅ Focused scope |
-| Total (excl. lib) | ~42KB | ✅ Lightweight |
+| File Type         | Current | Status             |
+| ----------------- | ------- | ------------------ |
+| `popup.html`      | ~2KB    | ✅ Clean & minimal |
+| `popup.css`       | ~10KB   | ✅ Well-organized  |
+| `popup.js`        | ~20KB   | ✅ Well-documented |
+| `content.js`      | ~10KB   | ✅ Focused scope   |
+| Total (excl. lib) | ~42KB   | ✅ Lightweight     |
 
 ---
 
@@ -229,4 +243,3 @@ This prevents capturing preloaded/hidden pages that flipbooks often load in the 
 - [ ] Add image quality settings
 - [ ] Implement page range selection
 - [ ] Add batch download support
-

@@ -11,16 +11,16 @@
 
 ## ✨ Features
 
-| Feature | Description |
-|---------|-------------|
-| 🔍 **Smart Page Scanning** | Automatically navigates through flipbook pages and captures only visible pages in high quality |
-| 📄 **PDF Generation** | Converts all scanned pages into a single, beautifully formatted PDF document (95% JPEG quality) |
-| ⚡ **Adjustable Speed** | Control scan speed to accommodate different network conditions and flipbook sizes |
-| 🔄 **Progress Persistence** | Your scanned pages are saved - close and reopen the popup without losing progress |
-| 📐 **Orientation Options** | Choose between portrait or landscape PDF orientation based on your content |
-| 👁️ **Live Preview** | Watch pages appear in real-time as they're scanned with thumbnail previews |
-| 🔄 **Smart Document Detection** | Automatically clears previous scan when switching to a new flipbook document |
-| 🎛️ **Intelligent UI States** | Buttons are disabled/enabled based on current state (scanning, idle, no images) |
+| Feature                         | Description                                                                                     |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 🔍 **Smart Page Scanning**      | Automatically navigates through flipbook pages and captures only visible pages in high quality  |
+| 📄 **PDF Generation**           | Converts all scanned pages into a single, beautifully formatted PDF document (95% JPEG quality) |
+| ⚡ **Adjustable Speed**         | Control scan speed to accommodate different network conditions and flipbook sizes               |
+| 🔄 **Progress Persistence**     | Your scanned pages are saved - close and reopen the popup without losing progress               |
+| 📐 **Orientation Options**      | Choose between portrait or landscape PDF orientation based on your content                      |
+| 👁️ **Live Preview**             | Watch pages appear in real-time as they're scanned with thumbnail previews                      |
+| 🔄 **Smart Document Detection** | Automatically clears previous scan when switching to a new flipbook document                    |
+| 🎛️ **Intelligent UI States**    | Buttons are disabled/enabled based on current state (scanning, idle, no images)                 |
 
 ---
 
@@ -55,11 +55,13 @@
 ### Manual Installation (Developer Mode)
 
 1. **Download the Extension**
+
    ```bash
    git clone https://github.com/firzad/Flipbook-PDF-Saver.git
    ```
 
 2. **Open Chrome Extensions**
+
    - Navigate to `chrome://extensions/`
    - Enable **Developer mode** (toggle in top-right)
 
@@ -81,10 +83,10 @@
 
 ### ⚙️ Settings
 
-| Setting | Description |
-|---------|-------------|
+| Setting             | Description                                          |
+| ------------------- | ---------------------------------------------------- |
 | **PDF Orientation** | Choose `Portrait` or `Landscape` for your output PDF |
-| **Scan Speed** | Adjust delay between page captures (500ms - 3000ms) |
+| **Scan Speed**      | Adjust delay between page captures (500ms - 3000ms)  |
 
 > 💡 **Tip:** Use slower scan speeds for larger flipbooks or slower internet connections to ensure all pages are captured properly.
 
@@ -92,10 +94,10 @@
 
 ## 🌐 Supported Platforms
 
-| Platform | Status | URL Pattern |
-|----------|--------|-------------|
+| Platform  | Status             | URL Pattern                                 |
+| --------- | ------------------ | ------------------------------------------- |
 | FlipHTML5 | ✅ Fully Supported | `fliphtml5.com/*`, `online.fliphtml5.com/*` |
-| AnyFlip | ✅ Fully Supported | `anyflip.com/*`, `online.anyflip.com/*` |
+| AnyFlip   | ✅ Fully Supported | `anyflip.com/*`, `online.anyflip.com/*`     |
 
 ---
 
@@ -106,38 +108,45 @@
 The extension uses a content script injection strategy to interact with flipbook pages:
 
 **1. Page Detection**
+
 - Monitors URLs for supported flipbook platforms (FlipHTML5, AnyFlip)
 - Redirects to online versions for proper DOM access
 
 **2. Content Script Injection**
+
 ```javascript
-chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] })
+chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
 ```
 
 **3. Automated Page Navigation**
+
 - Content script simulates "next page" clicks
 - Waits for page load/animation completion
 - Extracts high-resolution images from canvas/img elements
 
 **4. Visibility-Based Image Capture**
+
 - Only captures images that are actually visible on screen
 - Filters out preloaded/hidden pages using viewport detection
 - Uses Set-based deduplication to prevent duplicate pages
 - Sends images to popup via `chrome.runtime.sendMessage()`
 
 **5. PDF Generation**
+
 - Uses jsPDF library to create PDF document
 - High-quality JPEG compression (95%) for crisp output
 - Auto-fits images to A4 pages with proper aspect ratios
 - Applies margins and centering for professional output
 
 **6. Smart State Management**
+
 - Disables "Scan Pages" button during active scanning
 - Disables "Stop Scan" button when idle
 - Disables "Save as PDF" button when no images scanned
 - Automatically clears images when scanning a new document
 
 **7. Persistence**
+
 - Stores scanned images in `chrome.storage.local`
 - Tracks current document URL to detect document changes
 - Survives popup close/reopen events
@@ -193,6 +202,7 @@ Flipbook-PDF-Saver/
 ### File Organization Standards
 
 ✅ **Follows Chrome Extension Best Practices:**
+
 - Separate CSS file (not embedded in HTML)
 - Modular JavaScript (popup.js separate from content.js)
 - Third-party libraries in `/lib` directory
@@ -249,6 +259,6 @@ If this project helped you, please consider:
 
 ---
 
-**Made with ❤️ for the open-source community**
+**Made with ❤️ and 🤖 for the open-source community**
 
 [Report Bug](https://github.com/firzad/Flipbook-PDF-Saver/issues) • [Request Feature](https://github.com/firzad/Flipbook-PDF-Saver/issues)

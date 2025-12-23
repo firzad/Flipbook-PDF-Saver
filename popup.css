@@ -13,34 +13,34 @@
   --primary: #6366f1;
   --primary-hover: #818cf8;
   --primary-dark: #4f46e5;
-  
+
   /* Accent Colors */
   --success: #10b981;
   --success-hover: #34d399;
   --danger: #ef4444;
   --danger-hover: #f87171;
   --warning: #f59e0b;
-  
+
   /* Neutral Colors */
   --bg-primary: #0f0f14;
   --bg-secondary: #1a1a24;
   --bg-tertiary: #252532;
   --bg-card: #1f1f2e;
-  
+
   /* Text Colors */
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
-  
+
   /* Border & Shadow */
   --border: #2d2d3d;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
-  
+
   /* Transitions */
   --transition-fast: 150ms ease;
   --transition-normal: 250ms ease;
-  
+
   /* Border Radius */
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -453,7 +453,9 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* =============================================
