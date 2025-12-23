@@ -54,7 +54,7 @@
 
 1. **Download the Extension**
    ```bash
-   git clone https://github.com/YOUR_USERNAME/Flipbook-PDF-Saver.git
+   git clone https://github.com/firzad/Flipbook-PDF-Saver.git
    ```
 
 2. **Open Chrome Extensions**
@@ -97,12 +97,66 @@
 
 ---
 
+## 🔧 How It Works
+
+### Technical Overview
+
+The extension uses a content script injection strategy to interact with flipbook pages:
+
+**1. Page Detection**
+- Monitors URLs for supported flipbook platforms (FlipHTML5, AnyFlip)
+- Redirects to online versions for proper DOM access
+
+**2. Content Script Injection**
+```javascript
+chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] })
+```
+
+**3. Automated Page Navigation**
+- Content script simulates "next page" clicks
+- Waits for page load/animation completion
+- Extracts high-resolution images from canvas/img elements
+
+**4. Image Capture & Deduplication**
+- Converts canvas elements to base64 data URLs
+- Uses Set-based deduplication to prevent duplicate pages
+- Sends images to popup via `chrome.runtime.sendMessage()`
+
+**5. PDF Generation**
+- Uses jsPDF library to create PDF document
+- Auto-fits images to A4 pages with proper aspect ratios
+- Applies margins and centering for professional output
+
+**6. Persistence**
+- Stores scanned images in `chrome.storage.local`
+- Survives popup close/reopen events
+- Cleared only on explicit user action
+
+### Architecture
+
+```
+┌─────────────┐         ┌──────────────┐         ┌─────────────┐
+│  popup.html │ ◄─────► │  popup.js    │ ◄─────► │ content.js  │
+│   (UI)      │         │ (Controller) │         │  (Scanner)  │
+└─────────────┘         └──────────────┘         └─────────────┘
+                               │                        │
+                               ▼                        ▼
+                        ┌──────────────┐         ┌─────────────┐
+                        │ chrome.      │         │  Flipbook   │
+                        │ storage.     │         │  Website    │
+                        │ local        │         │   (DOM)     │
+                        └──────────────┘         └─────────────┘
+```
+
+---
+
 ## 🛠️ Tech Stack
 
 - **Manifest Version:** V3 (Latest Chrome extension standard)
 - **PDF Generation:** [jsPDF](https://github.com/parallax/jsPDF)
 - **Languages:** JavaScript, HTML5, CSS3
 - **Storage:** Chrome Storage API (for persistence)
+- **Architecture:** Content Script + Popup UI pattern
 
 ---
 
@@ -110,18 +164,29 @@
 
 ```
 Flipbook-PDF-Saver/
-├── 📄 manifest.json         # Extension configuration
-├── 📄 popup.html            # Extension popup UI
+├── 📄 manifest.json         # Extension configuration (Manifest V3)
+├── 📄 popup.html            # Extension popup UI structure
+├── 📄 popup.css             # Popup styling (separate for maintainability)
 ├── 📄 popup.js              # Popup logic & PDF generation
-├── 📄 content.js            # Page scanning script
+├── 📄 content.js            # Page scanning & image extraction script
 ├── 📁 lib/
-│   └── 📄 jspdf.umd.min.js  # PDF library
+│   └── 📄 jspdf.umd.min.js  # PDF library (v2.5.2)
 ├── 📁 icons/
-│   ├── 🖼️ icon16.png
-│   ├── 🖼️ icon48.png
-│   └── 🖼️ icon128.png
+│   ├── 🖼️ icon16.png        # Toolbar icon (16x16)
+│   ├── 🖼️ icon64.png        # Extension icon (64x64)
+│   └── 🖼️ icon128.png       # Chrome Web Store icon (128x128)
+├── 📄 LICENSE               # MIT License
 └── 📄 README.md             # You are here!
 ```
+
+### File Organization Standards
+
+✅ **Follows Chrome Extension Best Practices:**
+- Separate CSS file (not embedded in HTML)
+- Modular JavaScript (popup.js separate from content.js)
+- Third-party libraries in `/lib` directory
+- Multiple icon sizes for different contexts
+- Manifest V3 (latest standard)
 
 ---
 
@@ -174,4 +239,4 @@ If this project helped you, please consider:
 
 **Made with ❤️ for the open-source community**
 
-[Report Bug](https://github.com/YOUR_USERNAME/Flipbook-PDF-Saver/issues) • [Request Feature](https://github.com/YOUR_USERNAME/Flipbook-PDF-Saver/issues)
+[Report Bug](https://github.com/firzad/Flipbook-PDF-Saver/issues) • [Request Feature](https://github.com/firzad/Flipbook-PDF-Saver/issues)
