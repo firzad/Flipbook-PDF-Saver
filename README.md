@@ -24,6 +24,19 @@
 
 ---
 
+## ⚠️ Important Notice
+
+> **This extension is for experimental and educational purposes only.**
+>
+> - Only use this tool on flipbooks you have permission to download
+> - Respect copyright and intellectual property rights
+> - Check the terms of service of the flipbook platform before use
+> - The developers are not responsible for any misuse of this tool
+>
+> **Use responsibly and ethically.**
+
+---
+
 ## 🎨 Preview
 
 ![Flipbook PDF Saver Extension Interface](screenshots/Flipbook%20PDF%20Saver.png)
@@ -230,6 +243,10 @@ This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) 
 ```
 MIT License - Feel free to use, modify, and distribute!
 ```
+
+### Disclaimer
+
+This software is provided "as is" for experimental and educational purposes. Users are solely responsible for ensuring their use complies with applicable laws, copyright regulations, and terms of service of any platforms they interact with.
 
 ---
 
