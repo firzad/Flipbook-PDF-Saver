@@ -34,6 +34,12 @@ document.addEventListener('DOMContentLoaded', async function() {
   
   /** Set to track data URLs for deduplication */
   const seenDataUrls = new Set();
+  
+  /** Flag to track if scanning is currently in progress */
+  let isScanning = false;
+  
+  /** URL of the currently scanned document */
+  let currentDocumentUrl = null;
 
   // ============================================================================
   // DOM Element References
@@ -108,11 +114,12 @@ document.addEventListener('DOMContentLoaded', async function() {
    */
   async function loadSavedImages() {
     try {
-      const { savedImages } = await chrome.storage.local.get('savedImages');
+      const { savedImages, savedDocumentUrl } = await chrome.storage.local.get(['savedImages', 'savedDocumentUrl']);
       
       if (!savedImages?.length) return;
       
       flipbookImages = savedImages;
+      currentDocumentUrl = savedDocumentUrl || null;
       
       // Rebuild the preview grid
       const fragment = document.createDocumentFragment();
@@ -135,11 +142,19 @@ document.addEventListener('DOMContentLoaded', async function() {
 
   /**
    * Save current images to Chrome storage for persistence
+   * Filters out undefined/null entries and maintains capture order
    */
   async function saveImagesToStorage() {
     try {
+      // Filter out any undefined/null entries while maintaining order
       const imagesToSave = flipbookImages.filter(Boolean);
-      await chrome.storage.local.set({ savedImages: imagesToSave });
+      
+      console.log(`[Flipbook PDF Saver] Saving ${imagesToSave.length} images to storage`);
+      
+      await chrome.storage.local.set({ 
+        savedImages: imagesToSave,
+        savedDocumentUrl: currentDocumentUrl
+      });
     } catch (error) {
       console.error('[Flipbook PDF Saver] Error saving images:', error);
     }
@@ -147,6 +162,46 @@ document.addEventListener('DOMContentLoaded', async function() {
 
   // Load saved images on startup
   await loadSavedImages();
+
+  // ============================================================================
+  // Button State Management
+  // ============================================================================
+  
+  /**
+   * Update button states based on scanning status
+   * 
+   * @param {boolean} scanning - Whether scanning is currently active
+   */
+  function updateButtonStates(scanning) {
+    isScanning = scanning;
+    elements.scanBtn.disabled = scanning;
+    elements.stopBtn.disabled = !scanning;
+  }
+  
+  /**
+   * Update the save button state based on whether we have images
+   */
+  function updateSaveButtonState() {
+    const hasImages = flipbookImages.filter(Boolean).length > 0;
+    elements.saveBtn.disabled = !hasImages || !jsPDF;
+    
+    if (!hasImages) {
+      elements.saveBtn.title = 'No pages scanned yet';
+    } else if (!jsPDF) {
+      elements.saveBtn.title = 'PDF library failed to load';
+    } else {
+      elements.saveBtn.title = 'Save scanned pages as PDF';
+    }
+  }
+
+  // Initialize button states (no scan in progress on startup)
+  updateButtonStates(false);
+  updateSaveButtonState();
+  
+  // Also update save button after images are loaded
+  if (flipbookImages.filter(Boolean).length > 0) {
+    updateSaveButtonState();
+  }
 
   // ============================================================================
   // UI Helper Functions
@@ -198,9 +253,13 @@ document.addEventListener('DOMContentLoaded', async function() {
     seenDataUrls.clear();
     elements.preview.innerHTML = '';
     elements.status.textContent = '';
+    currentDocumentUrl = null;
     
     // Clear from storage
-    chrome.storage.local.remove('savedImages');
+    chrome.storage.local.remove(['savedImages', 'savedDocumentUrl']);
+    
+    // Update save button state
+    updateSaveButtonState();
   }
 
   /**
@@ -220,12 +279,19 @@ document.addEventListener('DOMContentLoaded', async function() {
   /**
    * Convert an image URL to a data URL for PDF embedding
    * Handles CORS by using multiple fallback strategies
+   * Preserves image quality by using higher JPEG quality or PNG when appropriate
    * 
    * @param {string} url - The image URL to convert
    * @returns {Promise<string>} Base64 data URL of the image
    */
   function toDataURL(url) {
     return new Promise((resolve, reject) => {
+      // If already a data URL, return as-is
+      if (url.startsWith('data:')) {
+        resolve(url);
+        return;
+      }
+      
       const img = new Image();
       img.crossOrigin = 'Anonymous';
       
@@ -237,7 +303,9 @@ document.addEventListener('DOMContentLoaded', async function() {
         const ctx = canvas.getContext('2d');
         ctx.drawImage(this, 0, 0);
         
-        resolve(canvas.toDataURL('image/jpeg', 0.85));
+        // Use higher quality JPEG (0.95) to preserve image quality
+        // PNG would be lossless but creates much larger files
+        resolve(canvas.toDataURL('image/jpeg', 0.95));
       };
       
       img.onerror = function() {
@@ -340,12 +408,63 @@ document.addEventListener('DOMContentLoaded', async function() {
   // ============================================================================
   
   /**
+   * Normalize a URL to a canonical form for comparison
+   * Removes query parameters and fragments to identify the same document
+   * 
+   * @param {string} url - The URL to normalize
+   * @returns {string} Normalized URL
+   */
+  function normalizeDocumentUrl(url) {
+    try {
+      const urlObj = new URL(url);
+      // Return origin + pathname (no query params or hash)
+      return urlObj.origin + urlObj.pathname;
+    } catch (error) {
+      return url;
+    }
+  }
+
+  /**
+   * Check if scanning a new document and clear if needed
+   * 
+   * @param {string} documentUrl - The URL of the document to scan
+   * @returns {boolean} True if cleared, false otherwise
+   */
+  function checkAndClearIfNewDocument(documentUrl) {
+    const normalizedUrl = normalizeDocumentUrl(documentUrl);
+    
+    // If we have a current document URL and it's different, clear the scanned images
+    if (currentDocumentUrl && normalizedUrl !== currentDocumentUrl) {
+      if (flipbookImages.length > 0) {
+        clearAll();
+        showStatus('New document detected - previous pages cleared', 3000);
+        return true;
+      }
+    }
+    
+    // Update the current document URL
+    currentDocumentUrl = normalizedUrl;
+    return false;
+  }
+
+  /**
    * Start scanning the current flipbook tab
    * 
    * @param {number} tabId - Chrome tab ID to scan
    * @param {number} scanSpeed - Delay between page scans in ms
+   * @param {string} documentUrl - URL of the document being scanned
    */
-  function startScan(tabId, scanSpeed) {
+  function startScan(tabId, scanSpeed, documentUrl) {
+    // Check if this is a new document and clear if needed
+    const wasCleared = checkAndClearIfNewDocument(documentUrl);
+    
+    // Always clear deduplication sets when starting a new scan
+    // This allows re-scanning the same document
+    if (!wasCleared) {
+      seenUrls.clear();
+      seenDataUrls.clear();
+    }
+    
     // Reset stop flag and save scan speed
     chrome.storage.local.set({ 
       stopScan: false,
@@ -390,6 +509,9 @@ document.addEventListener('DOMContentLoaded', async function() {
    * Handles URL redirects for proper flipbook viewing
    */
   elements.scanBtn.addEventListener('click', () => {
+    // Enable scanning state
+    updateButtonStates(true);
+    
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       const tab = tabs[0];
       const scanSpeed = parseInt(elements.speedSlider.value);
@@ -398,7 +520,7 @@ document.addEventListener('DOMContentLoaded', async function() {
       if (tab.url.startsWith('https://fliphtml5.com')) {
         const newUrl = tab.url.replace('https://fliphtml5.com', 'https://online.fliphtml5.com');
         chrome.tabs.update(tab.id, { url: newUrl }, () => {
-          setTimeout(() => startScan(tab.id, scanSpeed), 4000);
+          setTimeout(() => startScan(tab.id, scanSpeed, newUrl), 4000);
         });
         return;
       }
@@ -407,13 +529,13 @@ document.addEventListener('DOMContentLoaded', async function() {
       if (tab.url.startsWith('https://anyflip.com')) {
         const newUrl = tab.url.replace('https://anyflip.com', 'https://online.anyflip.com');
         chrome.tabs.update(tab.id, { url: newUrl }, () => {
-          setTimeout(() => startScan(tab.id, scanSpeed), 4000);
+          setTimeout(() => startScan(tab.id, scanSpeed, newUrl), 4000);
         });
         return;
       }
       
       // Direct scan for already online versions
-      startScan(tab.id, scanSpeed);
+      startScan(tab.id, scanSpeed, tab.url);
     });
   });
 
@@ -424,6 +546,9 @@ document.addEventListener('DOMContentLoaded', async function() {
   elements.stopBtn.addEventListener('click', () => {
     chrome.storage.local.set({ stopScan: true });
     showStatus('Scan stopped', 2000);
+    
+    // Disable scanning state
+    updateButtonStates(false);
   });
 
   /**
@@ -470,6 +595,16 @@ document.addEventListener('DOMContentLoaded', async function() {
       // Get selected orientation
       const orientation = document.querySelector('input[name="orientation"]:checked').value;
       
+      // Get valid images (filter out any undefined/null, maintain capture order)
+      const validImages = flipbookImages.filter(Boolean);
+      
+      if (validImages.length === 0) {
+        alert('No valid images to save. Please scan pages first.');
+        return;
+      }
+      
+      console.log(`[Flipbook PDF Saver] Creating PDF with ${validImages.length} pages`);
+      
       // Create PDF document
       const pdf = new jsPDF({
         orientation: orientation,
@@ -478,17 +613,17 @@ document.addEventListener('DOMContentLoaded', async function() {
       });
       
       // Show loading indicator
-      const loadingDiv = createLoadingIndicator(flipbookImages.length);
+      const loadingDiv = createLoadingIndicator(validImages.length);
       document.body.appendChild(loadingDiv);
 
       // Process each page
-      for (let i = 0; i < flipbookImages.length; i++) {
+      for (let i = 0; i < validImages.length; i++) {
         try {
           // Update progress
-          updateLoadingProgress(i + 1, flipbookImages.length);
+          updateLoadingProgress(i + 1, validImages.length);
 
           // Convert image to data URL
-          const imgData = await toDataURL(flipbookImages[i]);
+          const imgData = await toDataURL(validImages[i]);
           
           // Get page and image dimensions
           const pageWidth = pdf.internal.pageSize.getWidth();
@@ -583,34 +718,43 @@ document.addEventListener('DOMContentLoaded', async function() {
     // Handle scan completion
     if (request.action === 'removeScanningStatus' || request.action === 'scanComplete') {
       showStatus('Scan complete!', 3000);
+      
+      // Disable scanning state
+      updateButtonStates(false);
       return;
     }
 
     // Handle individual page image
     if (request.action === 'pageImage' && request.dataUrl) {
       // Deduplicate by source URL
-      if (request.srcUrl && seenUrls.has(request.srcUrl)) return;
+      if (request.srcUrl && seenUrls.has(request.srcUrl)) {
+        console.log('[Flipbook PDF Saver] Skipping duplicate URL:', request.srcUrl);
+        return;
+      }
       if (request.srcUrl) seenUrls.add(request.srcUrl);
       
       // Fallback deduplication by data URL
       if (!request.srcUrl) {
-        if (seenDataUrls.has(request.dataUrl)) return;
+        if (seenDataUrls.has(request.dataUrl)) {
+          console.log('[Flipbook PDF Saver] Skipping duplicate data URL');
+          return;
+        }
         seenDataUrls.add(request.dataUrl);
       }
 
-      // Store the image
-      if (typeof request.index === 'number') {
-        flipbookImages[request.index] = request.dataUrl;
-      } else {
-        flipbookImages.push(request.dataUrl);
-      }
+      // Use simple sequential ordering - just append to the array
+      const imageIndex = flipbookImages.length;
+      flipbookImages.push(request.dataUrl);
+      
+      console.log(`[Flipbook PDF Saver] Received page ${imageIndex + 1}`);
 
-      // Add to preview grid
-      const img = createPreviewImage(request.dataUrl, request.index);
+      // Add to preview grid (simple append - maintains capture order)
+      const img = createPreviewImage(request.dataUrl, imageIndex);
       elements.preview.appendChild(img);
       
-      // Persist to storage
+      // Persist to storage and update button state
       saveImagesToStorage();
+      updateSaveButtonState();
       return;
     }
 

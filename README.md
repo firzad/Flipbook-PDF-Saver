@@ -13,12 +13,14 @@
 
 | Feature | Description |
 |---------|-------------|
-| 🔍 **Smart Page Scanning** | Automatically navigates through flipbook pages and captures each one in high quality |
-| 📄 **PDF Generation** | Converts all scanned pages into a single, beautifully formatted PDF document |
+| 🔍 **Smart Page Scanning** | Automatically navigates through flipbook pages and captures only visible pages in high quality |
+| 📄 **PDF Generation** | Converts all scanned pages into a single, beautifully formatted PDF document (95% JPEG quality) |
 | ⚡ **Adjustable Speed** | Control scan speed to accommodate different network conditions and flipbook sizes |
 | 🔄 **Progress Persistence** | Your scanned pages are saved - close and reopen the popup without losing progress |
 | 📐 **Orientation Options** | Choose between portrait or landscape PDF orientation based on your content |
 | 👁️ **Live Preview** | Watch pages appear in real-time as they're scanned with thumbnail previews |
+| 🔄 **Smart Document Detection** | Automatically clears previous scan when switching to a new flipbook document |
+| 🎛️ **Intelligent UI States** | Buttons are disabled/enabled based on current state (scanning, idle, no images) |
 
 ---
 
@@ -117,20 +119,29 @@ chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] })
 - Waits for page load/animation completion
 - Extracts high-resolution images from canvas/img elements
 
-**4. Image Capture & Deduplication**
-- Converts canvas elements to base64 data URLs
+**4. Visibility-Based Image Capture**
+- Only captures images that are actually visible on screen
+- Filters out preloaded/hidden pages using viewport detection
 - Uses Set-based deduplication to prevent duplicate pages
 - Sends images to popup via `chrome.runtime.sendMessage()`
 
 **5. PDF Generation**
 - Uses jsPDF library to create PDF document
+- High-quality JPEG compression (95%) for crisp output
 - Auto-fits images to A4 pages with proper aspect ratios
 - Applies margins and centering for professional output
 
-**6. Persistence**
+**6. Smart State Management**
+- Disables "Scan Pages" button during active scanning
+- Disables "Stop Scan" button when idle
+- Disables "Save as PDF" button when no images scanned
+- Automatically clears images when scanning a new document
+
+**7. Persistence**
 - Stores scanned images in `chrome.storage.local`
+- Tracks current document URL to detect document changes
 - Survives popup close/reopen events
-- Cleared only on explicit user action
+- Cleared on explicit user action or document change
 
 ### Architecture
 
@@ -204,9 +215,10 @@ Contributions are welcome! Here's how you can help:
 
 - [ ] Add support for more flipbook platforms
 - [ ] Implement page range selection
-- [ ] Add image quality settings
+- [ ] Add configurable image quality settings
 - [ ] Create Firefox/Edge versions
 - [ ] Add batch download support
+- [ ] Add keyboard shortcuts for scanning
 
 ---
 

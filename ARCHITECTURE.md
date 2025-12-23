@@ -90,15 +90,25 @@ User Action (popup.html)
     ↓
 Event Handler (popup.js)
     ↓
+Button State Update (disable scan btn)
+    ↓
+Document Change Detection (auto-clear if new document)
+    ↓
 chrome.tabs.sendMessage()
     ↓
 Message Listener (content.js)
     ↓
-DOM Manipulation
+Visibility Check (only capture visible images)
+    ↓
+DOM Manipulation & Image Capture
     ↓
 chrome.runtime.sendMessage()
     ↓
-Update UI (popup.js)
+Deduplication Check (popup.js)
+    ↓
+Update UI & Storage (popup.js)
+    ↓
+Button State Update (enable scan btn, update save btn)
 ```
 
 ---
@@ -107,9 +117,18 @@ Update UI (popup.js)
 
 ### Chrome Storage Local
 - Persists scanned images between sessions
+- Stores current document URL for change detection
 - Survives popup close/reopen
-- Cleared only on explicit user action
+- Cleared on explicit user action OR when scanning a new document
 - Max size: ~5MB (sufficient for data URLs)
+
+### Stored Data
+| Key | Purpose |
+|-----|---------|
+| `savedImages` | Array of image data URLs |
+| `savedDocumentUrl` | URL of the last scanned document |
+| `stopScan` | Flag to stop active scanning |
+| `scanSpeed` | User's preferred scan speed |
 
 ### Why Not Session Storage?
 - Session storage clears when popup closes
@@ -126,9 +145,37 @@ Update UI (popup.js)
 
 1. **Lazy Loading Images:** `loading="lazy"` on thumbnails
 2. **RequestAnimationFrame:** For smooth UI updates during PDF generation
-3. **Deduplication:** Set-based tracking prevents duplicate pages
+3. **Deduplication:** Set-based tracking prevents duplicate pages (cleared on new scan)
 4. **Document Fragments:** Batch DOM updates for preview grid
-5. **Debounced Updates:** Prevents excessive re-renders
+5. **Visibility Detection:** Only captures images actually visible on screen
+6. **Smart Button States:** Prevents invalid user actions during operations
+7. **High-Quality Output:** 95% JPEG quality for crisp PDF pages
+
+---
+
+## UI State Management
+
+### Button States
+| Button | Enabled When | Disabled When |
+|--------|--------------|---------------|
+| **Scan Pages** | Idle (not scanning) | Scanning in progress |
+| **Stop Scan** | Scanning in progress | Idle (not scanning) |
+| **Save as PDF** | Has scanned images | No images scanned |
+| **Clear** | Always enabled | Never |
+
+### Document Change Detection
+- Tracks the current document URL (normalized without query params)
+- Compares with previously scanned document on new scan
+- Auto-clears images if switching to a different document
+- Shows status message: "New document detected - previous pages cleared"
+
+### Visibility-Based Capture
+The content script uses `isElementVisible()` to filter images:
+1. Checks element has non-zero dimensions
+2. Checks CSS visibility (display, visibility, opacity)
+3. Checks if element is within viewport bounds
+
+This prevents capturing preloaded/hidden pages that flipbooks often load in the background.
 
 ---
 
@@ -165,6 +212,11 @@ Update UI (popup.js)
 - [ ] Test with large flipbooks (100+ pages)
 - [ ] Test with slow network conditions
 - [ ] Check for memory leaks
+- [ ] Test button states (scan disabled during scanning, stop disabled when idle)
+- [ ] Test save button disabled when no images
+- [ ] Test auto-clear when switching to new document
+- [ ] Test page ordering (no jumbled pages)
+- [ ] Verify only visible pages are captured (no preloaded pages)
 
 ---
 

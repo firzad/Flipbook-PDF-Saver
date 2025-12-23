@@ -41,6 +41,9 @@ const capturedUrls = new Set();
  * @returns {Promise<string[]>} Array of captured image URLs
  */
 async function scanFlipbookPages(scanSpeed = 1000) {
+  // Clear previous scan data for fresh start
+  capturedUrls.clear();
+  
   // Notify popup that scanning has started
   sendMessageSafe({ action: 'scanningStatus', text: 'Starting scan...' });
 
@@ -122,8 +125,44 @@ function getFlipbookBaseUrl() {
 }
 
 /**
+ * Check if an element is actually visible on screen
+ * This filters out pages that are in the DOM but not currently displayed
+ * 
+ * @param {HTMLElement} element - The element to check
+ * @returns {boolean} True if the element is visible
+ */
+function isElementVisible(element) {
+  // Check if element has dimensions
+  if (element.offsetWidth === 0 || element.offsetHeight === 0) {
+    return false;
+  }
+  
+  // Check computed visibility
+  const style = window.getComputedStyle(element);
+  if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
+    return false;
+  }
+  
+  // Check if element is in the viewport (at least partially)
+  const rect = element.getBoundingClientRect();
+  const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+  const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+  
+  // Element should be at least partially within the viewport
+  const isInViewport = (
+    rect.right > 0 &&
+    rect.bottom > 0 &&
+    rect.left < viewportWidth &&
+    rect.top < viewportHeight
+  );
+  
+  return isInViewport;
+}
+
+/**
  * Capture all visible page images on the current view
  * Handles relative URLs and sends images to the popup
+ * Only captures images that are actually visible on screen
  * 
  * @param {string} baseUrl - Base URL for resolving relative paths
  * @param {string[]} capturedImages - Array to add captured images to
@@ -135,6 +174,12 @@ function captureVisiblePages(baseUrl, capturedImages) {
   const currentPageUrls = [];
 
   pageImages.forEach((img) => {
+    // Skip images that are not actually visible on screen
+    // This prevents capturing pages that are loaded but not displayed
+    if (!isElementVisible(img)) {
+      return;
+    }
+    
     // Get the image source and resolve to absolute URL
     let src = img.getAttribute('src') || '';
     src = resolveImageUrl(src, baseUrl);
@@ -147,11 +192,11 @@ function captureVisiblePages(baseUrl, capturedImages) {
     // Skip if already in our array (extra safety check)
     if (capturedImages.includes(src)) return;
 
-    // Add to captured lists
+    // Add to captured lists - use simple sequential order
     capturedImages.push(src);
     capturedUrls.add(src);
 
-    // Send to popup for progressive display
+    // Send to popup for progressive display with sequential index
     sendMessageSafe({
       action: 'pageImage',
       index: capturedImages.length - 1,
