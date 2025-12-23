@@ -98,7 +98,7 @@ Event Handler (popup.js)
     ↓
 Button State Update (disable scan btn)
     ↓
-Document Change Detection (auto-clear if new document)
+Auto-Clear Previous Scan (if images exist)
     ↓
 chrome.tabs.sendMessage()
     ↓
@@ -174,12 +174,12 @@ Button State Update (enable scan btn, update save btn)
 | **Save as PDF** | Has scanned images   | No images scanned    |
 | **Clear**       | Always enabled       | Never                |
 
-### Document Change Detection
+### Auto-Clear on New Scan
 
-- Tracks the current document URL (normalized without query params)
-- Compares with previously scanned document on new scan
-- Auto-clears images if switching to a different document
-- Shows status message: "New document detected - previous pages cleared"
+- Every new scan automatically clears previously scanned images
+- Ensures a clean slate for each scanning session
+- Tracks the current document URL for reference
+- Shows status message: "Starting new scan - previous pages cleared"
 
 ### Visibility-Based Capture
 
@@ -228,7 +228,7 @@ This prevents capturing preloaded/hidden pages that flipbooks often load in the 
 - [ ] Check for memory leaks
 - [ ] Test button states (scan disabled during scanning, stop disabled when idle)
 - [ ] Test save button disabled when no images
-- [ ] Test auto-clear when switching to new document
+- [ ] Test auto-clear when starting a new scan
 - [ ] Test page ordering (no jumbled pages)
 - [ ] Verify only visible pages are captured (no preloaded pages)
 

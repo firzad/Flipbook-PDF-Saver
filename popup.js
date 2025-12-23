@@ -433,46 +433,28 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
   }
 
-  /**
-   * Check if scanning a new document and clear if needed
-   *
-   * @param {string} documentUrl - The URL of the document to scan
-   * @returns {boolean} True if cleared, false otherwise
-   */
-  function checkAndClearIfNewDocument(documentUrl) {
-    const normalizedUrl = normalizeDocumentUrl(documentUrl);
-
-    // If we have a current document URL and it's different, clear the scanned images
-    if (currentDocumentUrl && normalizedUrl !== currentDocumentUrl) {
-      if (flipbookImages.length > 0) {
-        clearAll();
-        showStatus("New document detected - previous pages cleared", 3000);
-        return true;
-      }
-    }
-
-    // Update the current document URL
-    currentDocumentUrl = normalizedUrl;
-    return false;
-  }
 
   /**
    * Start scanning the current flipbook tab
+   * Clears any existing scanned pages and starts fresh
    *
    * @param {number} tabId - Chrome tab ID to scan
    * @param {number} scanSpeed - Delay between page scans in ms
    * @param {string} documentUrl - URL of the document being scanned
    */
   function startScan(tabId, scanSpeed, documentUrl) {
-    // Check if this is a new document and clear if needed
-    const wasCleared = checkAndClearIfNewDocument(documentUrl);
-
-    // Always clear deduplication sets when starting a new scan
-    // This allows re-scanning the same document
-    if (!wasCleared) {
-      seenUrls.clear();
-      seenDataUrls.clear();
+    // Always clear existing images and start fresh
+    if (flipbookImages.length > 0) {
+      clearAll();
+      showStatus("Starting new scan - previous pages cleared", 2000);
     }
+    
+    // Clear deduplication sets for a fresh start
+    seenUrls.clear();
+    seenDataUrls.clear();
+    
+    // Update current document URL
+    currentDocumentUrl = normalizeDocumentUrl(documentUrl);
 
     // Reset stop flag and save scan speed
     chrome.storage.local.set({

@@ -19,7 +19,7 @@
 | 🔄 **Progress Persistence**     | Your scanned pages are saved - close and reopen the popup without losing progress               |
 | 📐 **Orientation Options**      | Choose between portrait or landscape PDF orientation based on your content                      |
 | 👁️ **Live Preview**             | Watch pages appear in real-time as they're scanned with thumbnail previews                      |
-| 🔄 **Smart Document Detection** | Automatically clears previous scan when switching to a new flipbook document                    |
+| 🔄 **Auto-Clear on Scan**        | Automatically clears previous pages when starting a new scan for a fresh start                  |
 | 🎛️ **Intelligent UI States**    | Buttons are disabled/enabled based on current state (scanning, idle, no images)                 |
 
 ---
@@ -80,6 +80,8 @@
 2. **Scan** → Click the extension icon, then "Scan Pages"
 3. **Wait** → Watch as pages are captured automatically
 4. **Save** → Click "Save as PDF" to download!
+
+> 📝 **Note:** Starting a new scan will automatically clear any previously scanned pages for a fresh start.
 
 ### ⚙️ Settings
 
@@ -143,7 +145,7 @@ chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
 - Disables "Scan Pages" button during active scanning
 - Disables "Stop Scan" button when idle
 - Disables "Save as PDF" button when no images scanned
-- Automatically clears images when scanning a new document
+- Automatically clears previous images when starting a new scan
 
 **7. Persistence**
 
