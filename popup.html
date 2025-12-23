@@ -58,14 +58,23 @@
       padding: 0;
     }
 
+    html {
+      overflow: hidden;
+      background: var(--bg-primary);
+      overscroll-behavior: none;
+    }
+
     body {
       font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       width: 400px;
-      min-height: 480px;
+      height: 600px;
+      overflow-y: auto;
+      overflow-x: hidden;
       background: linear-gradient(165deg, var(--bg-primary) 0%, #12121a 100%);
       color: var(--text-primary);
-      padding: 20px;
+      padding: 16px;
       line-height: 1.5;
+      overscroll-behavior: none;
     }
 
     /* =============================================
@@ -73,8 +82,8 @@
        ============================================= */
     .header {
       text-align: center;
-      padding-bottom: 20px;
-      margin-bottom: 20px;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
       border-bottom: 1px solid var(--border);
       position: relative;
     }
@@ -202,9 +211,10 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
       gap: 10px;
-      max-height: 260px;
+      max-height: 220px;
       overflow-y: auto;
       padding-right: 4px;
+      overscroll-behavior: contain;
     }
 
     #preview:empty::after {
