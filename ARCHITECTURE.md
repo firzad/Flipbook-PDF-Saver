@@ -136,7 +136,7 @@ Button State Update (enable scan btn, update save btn)
 | `savedImages`      | Array of image data URLs         |
 | `savedDocumentUrl` | URL of the last scanned document |
 | `stopScan`         | Flag to stop active scanning     |
-| `scanSpeed`        | User's preferred scan speed      |
+| `scanSpeed`        | User's preferred scan delay      |
 
 ### Why Not Session Storage?
 
@@ -219,7 +219,7 @@ This prevents capturing preloaded/hidden pages that flipbooks often load in the 
 - [ ] Test on FlipHTML5 platform
 - [ ] Test on AnyFlip platform
 - [ ] Test PDF orientation (portrait/landscape)
-- [ ] Test scan speed slider
+- [ ] Test scan delay slider
 - [ ] Test stop button during scan
 - [ ] Test clear button
 - [ ] Test popup close/reopen (persistence)

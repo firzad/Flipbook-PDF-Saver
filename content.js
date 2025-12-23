@@ -310,7 +310,7 @@ function sendMessageSafe(message) {
  */
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === "scanFlipbook") {
-    // Get scan speed from request or use default
+    // Get scan delay from request or use default
     const scanSpeed = request.scanSpeed || 1000;
 
     // Start scanning and return results asynchronously

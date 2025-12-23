@@ -11,7 +11,7 @@
  * - Display page previews in a grid layout
  * - Save scanned pages as PDF with customizable orientation
  * - Persist scanned images between popup sessions
- * - Adjustable scan speed for different network conditions
+ * - Adjustable scan delay for different network conditions
  *
  * @version 1.0.0
  * @license MIT

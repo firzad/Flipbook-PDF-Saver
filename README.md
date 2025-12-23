@@ -15,7 +15,7 @@
 | ------------------------------- | ----------------------------------------------------------------------------------------------- |
 | 🔍 **Smart Page Scanning**      | Automatically navigates through flipbook pages and captures only visible pages in high quality  |
 | 📄 **PDF Generation**           | Converts all scanned pages into a single, beautifully formatted PDF document (95% JPEG quality) |
-| ⚡ **Adjustable Speed**         | Control scan speed to accommodate different network conditions and flipbook sizes               |
+| ⚡ **Adjustable Delay**         | Control scan delay to accommodate different network conditions and flipbook sizes               |
 | 🔄 **Progress Persistence**     | Your scanned pages are saved - close and reopen the popup without losing progress               |
 | 📐 **Orientation Options**      | Choose between portrait or landscape PDF orientation based on your content                      |
 | 👁️ **Live Preview**             | Watch pages appear in real-time as they're scanned with thumbnail previews                      |
@@ -74,9 +74,9 @@ _Modern, intuitive interface with live preview and customizable settings_
 | Setting             | Description                                          |
 | ------------------- | ---------------------------------------------------- |
 | **PDF Orientation** | Choose `Portrait` or `Landscape` for your output PDF |
-| **Scan Speed**      | Adjust delay between page captures (500ms - 3000ms)  |
+| **Scan Delay**      | Adjust delay between page captures (500ms - 3000ms)  |
 
-> 💡 **Tip:** Use slower scan speeds for larger flipbooks or slower internet connections to ensure all pages are captured properly.
+> 💡 **Tip:** Use slower scan delays for larger flipbooks or slower internet connections to ensure all pages are captured properly.
 
 ---
 
