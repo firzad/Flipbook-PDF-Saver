@@ -1,3 +1,5 @@
+
+
 # 📚 Flipbook PDF Saver
 
 > **Transform online flipbooks into downloadable PDFs with one click!**
@@ -66,7 +68,7 @@ _Modern, intuitive interface with live preview and customizable settings_
 
 3. **Load the Extension**
    - Click **"Load unpacked"**
-   - Select the cloned folder
+   - Select the cloned repository root (the folder containing `manifest.json`)
    - The extension icon will appear in your toolbar! 🎉
 
 ---
